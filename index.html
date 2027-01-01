@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Week 02 · Vector Analysis & Coordinate Systems · EP-EMF-204</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #eef3f9;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #1e2b3c;
+      padding: 20px;
+    }
+    .app-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 20px 40px rgba(0, 20, 40, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      background: linear-gradient(135deg, #0b2b4f, #164b73);
+      padding: 22px 32px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .title-section h1 { font-size: 1.7rem; font-weight: 600; letter-spacing: -0.3px; }
+    .title-section .sub {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-top: 8px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: #1f6390;
+      border-radius: 40px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .lang-toggle {
+      background: rgba(255,255,255,0.15);
+      border-radius: 40px;
+      padding: 6px;
+      display: flex;
+      gap: 4px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: white;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .lang-btn.active { background: white; color: #0b2b4f; }
+
+    .tabs {
+      display: flex;
+      padding: 0 24px;
+      background: #f0f5fb;
+      border-bottom: 1px solid #d9e3ed;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 14px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #4a627a;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      color: #0b2b4f;
+      border-bottom-color: #0b2b4f;
+      background: white;
+    }
+
+    .content-pane { padding: 28px 32px; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+      border: 1px solid #e6edf5;
+    }
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+      color: #0b2b4f;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h4 {
+      font-size: 1.05rem;
+      margin: 16px 0 8px;
+      color: #1f6390;
+    }
+    .formula-box {
+      background: #f7faff;
+      border-left: 4px solid #1f6390;
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 1.05rem;
+      text-align: center;
+      margin: 14px 0;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 14px 0;
+    }
+    th {
+      background: #e8f0fa;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 600;
+      color: #0b2b4f;
+    }
+    td, th { border: 1px solid #d9e3ed; padding: 9px 10px; }
+    .example-box {
+      background: #f9fbfe;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-top: 18px;
+      border: 1px solid #dbe7f3;
+    }
+    .example-box .step { margin: 8px 0; }
+    .my-text {
+      font-family: 'Myanmar Text', 'Padauk', 'Segoe UI', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: #2a4058;
+      margin-top: 8px;
+    }
+    .btn {
+      background: #0b2b4f;
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.9rem;
+    }
+    .btn:hover { background: #1f6390; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #0b2b4f;
+      color: #0b2b4f;
+    }
+    .btn-outline:hover { background: #e8f0fa; }
+    .quiz-option { display: block; margin: 10px 0; }
+    .feedback { margin-top: 10px; font-weight: 500; }
+    .green { color: #1d7a4c; }
+    .red { color: #b13e3e; }
+    hr { margin: 24px 0; border: none; border-top: 1px solid #d9e3ed; }
+
+    .diagram-box {
+      background: #f3f6fb;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .photo-card {
+      background: #f9fbfe;
+      border-radius: 16px;
+      border: 1px solid #dbe7f3;
+      padding: 14px 10px 10px;
+      text-align: center;
+      transition: 0.2s;
+    }
+    .photo-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+    .photo-card .photo-img {
+      width: 100%;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      border: 1px solid #e6edf5;
+    }
+    .photo-card .photo-caption {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #0b2b4f;
+    }
+    .photo-card .photo-sub {
+      font-size: 0.75rem;
+      color: #5a7a99;
+      margin-top: 3px;
+    }
+    .photo-card .photo-source {
+      font-size: 0.65rem;
+      color: #8fa3b8;
+      margin-top: 4px;
+      font-style: italic;
+    }
+    .photo-card svg { max-width: 100%; max-height: 190px; }
+
+    .lab-table input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #bdd1e4;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: white;
+    }
+    .lab-table input:focus { outline: 2px solid #1f6390; border-color: transparent; }
+
+    .chart-container {
+      position: relative;
+      height: 260px;
+      width: 100%;
+      margin: 16px 0;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0;
+      font-size: 0.9rem;
+    }
+    .slider-row label { min-width: 140px; font-weight: 600; color: #0b2b4f; }
+    .slider-row input[type="range"] { flex: 1; accent-color: #1f6390; }
+    .slider-row .val { min-width: 75px; text-align: right; font-weight: 600; color: #1f6390; }
+
+    .calc-output {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .calc-output .out-item {
+      background: #e8f0fa;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .calc-output .out-item .out-label { font-size: 0.75rem; color: #5a7a99; text-transform: uppercase; }
+    .calc-output .out-item .out-val { font-size: 1.15rem; font-weight: 700; color: #0b2b4f; }
+
+    .footer-note {
+      background: #f0f5fb;
+      padding: 16px 32px;
+      font-size: 0.85rem;
+      color: #4a627a;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <!-- ================= HEADER ================= -->
+  <div class="header">
+    <div class="title-section">
+      <h1><i class="fas fa-vector-square" style="margin-right: 10px;"></i>Vector Analysis & Coordinate Systems</h1>
+      <div class="sub">
+        <span class="badge"><i class="far fa-calendar-alt"></i> Week 02 · EP-EMF-204</span>
+        <span class="badge"><i class="fas fa-language"></i> English + မြန်မာ</span>
+        <span class="badge"><i class="fas fa-flask"></i> Practical Workbook</span>
+      </div>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="my">မြန်မာ</button>
+    </div>
+  </div>
+
+  <!-- ================= TABS ================= -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="intro"><i class="fas fa-info-circle"></i> Course & Objectives</button>
+    <button class="tab-btn" data-tab="scalar"><i class="fas fa-ruler"></i> Scalar & Vector</button>
+    <button class="tab-btn" data-tab="ops"><i class="fas fa-plus"></i> Vector Operations</button>
+    <button class="tab-btn" data-tab="dot"><i class="fas fa-dot-circle"></i> Dot Product</button>
+    <button class="tab-btn" data-tab="cross"><i class="fas fa-times"></i> Cross Product</button>
+    <button class="tab-btn" data-tab="coords"><i class="fas fa-globe"></i> Coordinate Systems</button>
+    <button class="tab-btn" data-tab="diff"><i class="fas fa-calculus"></i> Differential Operators</button>
+    <button class="tab-btn" data-tab="lab"><i class="fas fa-microscope"></i> Lab & Exercises</button>
+    <button class="tab-btn" data-tab="quiz"><i class="fas fa-question-circle"></i> Quiz</button>
+    <button class="tab-btn" data-tab="teaching"><i class="fas fa-chalkboard-teacher"></i> Teaching Notes</button>
+  </div>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="content-pane">
+
+    <!-- ========== INTRO PANE ========== -->
+    <div id="intro" class="pane active">
+      <div class="card">
+        <h3><i class="fas fa-book"></i> 1. Course Information – သင်ခန်းစာအချက်အလက်</h3>
+        <table>
+          <tr><th>Description</th><th>Details</th></tr>
+          <tr><td>Degree</td><td>Bachelor of Electrical Power Engineering</td></tr>
+          <tr><td>Academic Year</td><td>Year 2</td></tr>
+          <tr><td>Semester</td><td>Semester 3</td></tr>
+          <tr><td>Course</td><td>Electromagnetic Fields</td></tr>
+          <tr><td>Course Code</td><td>EP-EMF-204</td></tr>
+          <tr><td>Week</td><td>02 of 16</td></tr>
+          <tr><td>Lecture</td><td>120 minutes</td></tr>
+          <tr><td>Laboratory</td><td>60 minutes</td></tr>
+          <tr><td>Total Duration</td><td>180 minutes</td></tr>
+          <tr><td>Language</td><td>English + Myanmar</td></tr>
+          <tr><td>Level</td><td>Bachelor Degree</td></tr>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top: 24px;">
+        <h3><i class="fas fa-bullseye"></i> 2. Learning Objectives – သင်ယူမှုရည်ရွယ်ချက်များ</h3>
+        <p>After completing this lesson, students should be able to:</p>
+        <ul style="margin-left: 20px; line-height: 1.9;">
+          <li>Differentiate scalar and vector quantities. <span class="my-text">စကေလာနှင့် ဗက်တာပမာဏများကို ခွဲခြားနိုင်ရန်။</span></li>
+          <li>Perform vector mathematical operations. <span class="my-text">ဗက်တာသင်္ချာတွက်ချက်မှုများ ပြုလုပ်နိုင်ရန်။</span></li>
+          <li>Calculate dot and cross products. <span class="my-text">ဗက်တာမြှောက်ခြင်းများ တွက်ချက်နိုင်ရန်။</span></li>
+          <li>Understand three major coordinate systems. <span class="my-text">အဓိကကိုဩဒိနိတ်စနစ်သုံးမျိုးကို နားလည်ရန်။</span></li>
+          <li>Perform coordinate transformations. <span class="my-text">ကိုဩဒိနိတ်စနစ်များ အပြန်အလှန်ပြောင်းလဲနိုင်ရန်။</span></li>
+          <li>Calculate differential length, area and volume. <span class="my-text">အလွန်သေးငယ်သော အလျား၊ ဧရိယာနှင့် ထုထည်တို့ကို တွက်ချက်နိုင်ရန်။</span></li>
+          <li>Apply gradient, divergence and curl. <span class="my-text">ဗက်တာကုလသဘောတရားများကို အသုံးချနိုင်ရန်။</span></li>
+          <li>Apply vector analysis to electromagnetic engineering problems. <span class="my-text">လျှပ်စစ်နှင့် သံလိုက်စက်ကွင်းဆိုင်ရာ ပြဿနာများကို ဖြေရှင်းနိုင်ရန်။</span></li>
+        </ul>
+      </div>
+
+      <!-- Coordinate System Overview Photo Grid from docx page 1 -->
+      <div class="card" style="margin-top: 24px;">
+        <h3><i class="fas fa-globe"></i> Three Major Coordinate Systems</h3>
+        <div class="photo-grid">
+          <div class="photo-card">
+            <div class="photo-img">
+              <svg viewBox="0 0 220 200" width="200" height="180">
+                <!-- 3D axes -->
+                <line x1="110" y1="110" x2="110" y2="20" stroke="#0b2b4f" stroke-width="2.5" marker-end="url(#axZ)"/>
+                <line x1="110" y1="110" x2="195" y2="110" stroke="#0b2b4f" stroke-width="2.5" marker-end="url(#axY)"/>
+                <line x1="110" y1="110" x2="35" y2="180" stroke="#0b2b4f" stroke-width="2.5" marker-end="url(#axX)"/>
+                <text x="115" y="25" font-size="12" fill="#0b2b4f" font-weight="700">z</text>
+                <text x="200" y="115" font-size="12" fill="#0b2b4f" font-weight="700">y</text>
+                <text x="25" y="185" font-size="12" fill="#0b2b4f" font-weight="700">x</text>
+                <text x="100" y="125" font-size="11" fill="#5a7a99">O</text>
+                <!-- Vector to P -->
+                <line x1="110" y1="110" x2="170" y2="50" stroke="#1f6390" stroke-width="3" marker-end="url(#vecB)"/>
+                <text x="160" y="45" font-size="11" fill="#1f6390" font-weight="700">P(x,y,z)</text>
+                <!-- Components -->
+                <line x1="110" y1="110" x2="170" y2="110" stroke="#b13e3e" stroke-width="2" stroke-dasharray="4 3"/>
+                <line x1="170" y1="110" x2="170" y2="50" stroke="#2d6a4f" stroke-width="2" stroke-dasharray="4 3"/>
+                <text x="140" y="125" font-size="10" fill="#b13e3e">x âx</text>
+                <text x="180" y="85" font-size="10" fill="#2d6a4f">z âz</text>
+                <text x="145" y="60" font-size="10" fill="#1f6390">r̄</text>
+                <defs>
+                  <marker id="axZ" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b2b4f"/></marker>
+                  <marker id="axY" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b2b4f"/></marker>
+                  <marker id="axX" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b2b4f"/></marker>
+                  <marker id="vecB" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1f6390"/></marker>
+                </defs>
+              </svg>
+            </div>
+            <div class="photo-caption">Cartesian (x, y, z)</div>
+            <div class="photo-sub">Rectangular coordinate system</div>
+            <div class="photo-source">Source: .docx Page 1</div>
+          </div>
+
+          <div class="photo-card">
+            <div class="photo-img">
+              <svg viewBox="0 0 220 200" width="200" height="180">
+                <!-- Cylinder -->
+                <ellipse cx="110" cy="110" rx="70" ry="30" fill="#f0f0f0" stroke="#5a6e7e" stroke-width="1.5"/>
+                <ellipse cx="110" cy="60" rx="70" ry="30" fill="#f0f0f0" stroke="#5a6e7e" stroke-width="1.5"/>
+                <line x1="40" y1="60" x2="40" y2="110" stroke="#5a6e7e" stroke-width="1.5"/>
+                <line x1="180" y1="60" x2="180" y2="110" stroke="#5a6e7e" stroke-width="1.5"/>
+                <!-- Axes -->
+                <line x1="110" y1="110" x2="110" y2="15" stroke="#0b2b4f" stroke-width="2.5"/>
+                <text x="115" y="15" font-size="12" fill="#0b2b4f" font-weight="700">z</text>
+                <!-- Point P -->
+                <circle cx="140" cy="80" r="4" fill="#0b2b4f"/>
+                <text x="150" y="78" font-size="12" fill="#0b2b4f" font-weight="700">P</text>
+                <!-- rho -->
+                <line x1="110" y1="110" x2="140" y2="80" stroke="#e74c3c" stroke-width="2.5"/>
+                <text x="120" y="95" font-size="11" fill="#e74c3c" font-weight="700">ρ</text>
+                <!-- phi arc -->
+                <path d="M110,110 L110,80 A30,30 0 0,1 140,80" fill="none" stroke="#1f6390" stroke-width="1.5"/>
+                <text x="120" y="115" font-size="11" fill="#1f6390" font-weight="700">φ</text>
+                <!-- z component -->
+                <line x1="140" y1="80" x2="140" y2="110" stroke="#2d6a4f" stroke-width="2.5"/>
+                <text x="150" y="100" font-size="11" fill="#2d6a4f" font-weight="700">z</text>
+              </svg>
+            </div>
+            <div class="photo-caption">Cylindrical (ρ, φ, z)</div>
+            <div class="photo-sub">Radial, azimuthal, vertical</div>
+            <div class="photo-source">Source: .docx Page 1</div>
+          </div>
+
+          <div class="photo-card">
+            <div class="photo-img">
+              <svg viewBox="0 0 220 200" width="200" height="180">
+                <!-- 3D axes -->
+                <line x1="80" y1="120" x2="80" y2="20" stroke="#0b2b4f" stroke-width="2.5"/>
+                <text x="85" y="25" font-size="12" fill="#0b2b4f" font-weight="700">z</text>
+                <line x1="80" y1="120" x2="195" y2="120" stroke="#0b2b4f" stroke-width="2.5"/>
+                <text x="198" y="125" font-size="12" fill="#0b2b4f" font-weight="700">y</text>
+                <line x1="80" y1="120" x2="25" y2="165" stroke="#0b2b4f" stroke-width="2.5"/>
+                <text x="15" y="175" font-size="12" fill="#0b2b4f" font-weight="700">x</text>
+                <!-- Point -->
+                <circle cx="155" cy="55" r="5" fill="#e74c3c"/>
+                <text x="165" y="52" font-size="11" fill="#e74c3c" font-weight="700">(r, θ, φ)</text>
+                <!-- r -->
+                <line x1="80" y1="120" x2="155" y2="55" stroke="#1f6390" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="115" y="85" font-size="12" fill="#1f6390" font-weight="700">r</text>
+                <!-- theta arc -->
+                <path d="M80,90 A30,30 0 0,0 105,80" fill="none" stroke="#2d6a4f" stroke-width="1.5"/>
+                <text x="90" y="85" font-size="11" fill="#2d6a4f" font-weight="700">θ</text>
+                <!-- phi arc -->
+                <path d="M80,120 L80,140 A20,20 0 0,1 100,130" fill="none" stroke="#d49a3a" stroke-width="1.5"/>
+                <text x="100" y="142" font-size="11" fill="#d49a3a" font-weight="700">φ</text>
+                <!-- Projection -->
+                <line x1="155" y1="55" x2="155" y2="120" stroke="#5a7a99" stroke-width="1.5" stroke-dasharray="3 2"/>
+              </svg>
+            </div>
+            <div class="photo-caption">Spherical (r, θ, φ)</div>
+            <div class="photo-sub">Radial distance, polar angle, azimuth</div>
+            <div class="photo-source">Source: .docx Page 1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SCALAR & VECTOR PANE ========== -->
+    <div id="scalar" class="pane">
+      <div class="card">
+        <h3><i class="fas fa-ruler"></i> 3. Scalar and Vector Fundamentals – စကေလာနှင့် ဗက်တာအခြေခံသဘောတရားများ</h3>
+
+        <h4>3.1 Scalar Quantity</h4>
+        <p>A scalar is a physical quantity that has magnitude only and does not require a direction.</p>
+        <p class="my-text">Scalar ဆိုသည်မှာ ပမာဏတန်ဖိုးသာရှိပြီး ဦးတည်ရာအရပ် မလိုအပ်သော ရုပ်ပိုင်းဆိုင်ရာပမာဏဖြစ်သည်။</p>
+        <table>
+          <tr><th>Scalar quantity</th><th>မြန်မာ</th><th>Unit</th></tr>
+          <tr><td>Mass</td><td>ဒြပ်ထု</td><td>kg</td></tr>
+          <tr><td>Temperature</td><td>အပူချိန်</td><td>K</td></tr>
+          <tr><td>Time</td><td>အချိန်</td><td>s</td></tr>
+          <tr><td>Energy</td><td>စွမ်းအင်</td><td>J</td></tr>
+          <tr><td>Electric potential</td><td>လျှပ်စစ်အလားအလာ</td><td>V</td></tr>
+          <tr><td>Resistance</td><td>လျှပ်စစ်ခုခံမှု</td><td>Ω</td></tr>
+          <tr><td>Electric charge</td><td>လျှပ်စစ်ဓာတ်</td><td>C</td></tr>
+          <tr><td>Power</td><td>ပါဝါ</td><td>W</td></tr>
+        </table>
+
+        <h4>3.2 Vector Quantity</h4>
+        <p>A vector is a physical quantity that has both magnitude and direction.</p>
+        <p class="my-text">Vector ဆိုသည်မှာ ပမာဏတန်ဖိုးနှင့် ဦးတည်ရာအရပ် နှစ်မျိုးစလုံးပါဝင်သော ရုပ်ပိုင်းဆိုင်ရာပမာဏဖြစ်သည်။</p>
+
+        <!-- Vector diagram from docx page 3 -->
+        <div class="photo-grid" style="grid-template-columns: 1fr;">
+          <div class="photo-card">
+            <div class="photo-img" style="height: 240px;">
+              <svg viewBox="0 0 400 220" width="100%" style="max-width: 380px;">
+                <!-- Axes -->
+                <line x1="40" y1="180" x2="360" y2="180" stroke="#0b2b4f" stroke-width="2"/>
+                <line x1="40" y1="180" x2="40" y2="20" stroke="#0b2b4f" stroke-width="2"/>
+                <text x="365" y="185" font-size="13" fill="#0b2b4f" font-weight="700">x</text>
+                <text x="45" y="18" font-size="13" fill="#0b2b4f" font-weight="700">y</text>
+                <text x="30" y="190" font-size="12" fill="#5a7a99">O</text>
+                <!-- Vector A -->
+                <line x1="40" y1="180" x2="260" y2="60" stroke="#2d6a4f" stroke-width="4" marker-end="url(#vArrow)"/>
+                <text x="140" y="105" font-size="14" fill="#2d6a4f" font-weight="700">Vector A</text>
+                <text x="275" y="55" font-size="13" fill="#0b2b4f" font-weight="700">P</text>
+                <!-- Components -->
+                <line x1="260" y1="60" x2="260" y2="180" stroke="#5a7a99" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="275" y="125" font-size="13" fill="#5a7a99" font-weight="600">A<sub>y</sub></text>
+                <line x1="40" y1="180" x2="260" y2="180" stroke="#5a7a99" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="150" y="200" font-size="13" fill="#5a7a99" font-weight="600">A<sub>x</sub></text>
+                <!-- Angle theta -->
+                <path d="M80,180 A40,40 0 0,0 72,163" fill="none" stroke="#d49a3a" stroke-width="2"/>
+                <text x="88" y="172" font-size="13" fill="#d49a3a" font-weight="700">θ</text>
+                <defs>
+                  <marker id="vArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2d6a4f"/></marker>
+                </defs>
+              </svg>
+            </div>
+            <div class="photo-caption">Vector Magnitude, Direction & Components</div>
+            <div class="photo-sub">မြန်မာ – ပမာဏ၊ ဦးတည်ရာနှင့် အစိတ်အပိုင်းများ</div>
+            <div class="photo-source">Source: .docx Page 3</div>
+          </div>
+        </div>
+
+        <table>
+          <tr><th>Vector quantity</th><th>Symbol</th><th>Unit</th></tr>
+          <tr><td>Displacement</td><td>s</td><td>m</td></tr>
+          <tr><td>Velocity</td><td>v</td><td>m/s</td></tr>
+          <tr><td>Force</td><td>F</td><td>N</td></tr>
+          <tr><td>Electric field intensity</td><td>E</td><td>V/m</td></tr>
+          <tr><td>Electric flux density</td><td>D</td><td>C/m²</td></tr>
+          <tr><td>Magnetic field intensity</td><td>H</td><td>A/m</td></tr>
+          <tr><td>Magnetic flux density</td><td>B</td><td>T</td></tr>
+          <tr><td>Current density</td><td>J</td><td>A/m²</td></tr>
+        </table>
+
+        <h4>3.3 General Vector Representation</h4>
+        <div class="formula-box">A = A<sub>x</sub> a<sub>x</sub> + A<sub>y</sub> a<sub>y</sub> + A<sub>z</sub> a<sub>z</sub></div>
+        <p>Magnitude:</p>
+        <div class="formula-box">|A| = √(A<sub>x</sub>² + A<sub>y</sub>² + A<sub>z</sub>²)</div>
+
+        <h4>Worked Example 01</h4>
+        <p><strong>Given:</strong> A = 3a<sub>x</sub> + 4a<sub>y</sub> + 12a<sub>z</sub></p>
+        <div class="example-box">
+          <div class="step">|A| = √(3² + 4² + 12²) = √(9 + 16 + 144) = √169 = <strong>13</strong></div>
+        </div>
+        <p class="my-text">ဗက်တာအစိတ်အပိုင်းတစ်ခုချင်းစီကို နှစ်ထပ်ကိန်းတင်၍ ပေါင်းပြီး Square Root ယူခြင်းဖြင့် ဗက်တာပမာဏကို ရရှိသည်။</p>
+
+        <!-- Interactive Vector Magnitude & Unit Vector Calculator -->
+        <h4>Interactive Vector Laboratory 01</h4>
+        <p>အောက်ပါ Slider များကို ပြောင်းလဲ၍ Vector Magnitude နှင့် Unit Vector တန်ဖိုးများကို လေ့လာပါ။</p>
+        <div class="slider-row"><label>A<sub>x</sub></label><input type="range" id="vAx" min="-15" max="15" step="0.5" value="3"><span class="val" id="vAxVal">3.0</span></div>
+        <div class="slider-row"><label>A<sub>y</sub></label><input type="range" id="vAy" min="-15" max="15" step="0.5" value="4"><span class="val" id="vAyVal">4.0</span></div>
+        <div class="slider-row"><label>A<sub>z</sub></label><input type="range" id="vAz" min="-15" max="15" step="0.5" value="0"><span class="val" id="vAzVal">0.0</span></div>
+        <div class="calc-output">
+          <div class="out-item"><div class="out-label">Magnitude |A|</div><div class="out-val" id="vMag">5.0000</div></div>
+          <div class="out-item"><div class="out-label">Unit Vector (x, y, z)</div><div class="out-val" id="vUnit">(0.60, 0.80, 0.00)</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== VECTOR OPERATIONS PANE ========== -->
+    <div id="ops" class="pane">
+      <div class="card">
+        <h3><i class="fas fa-plus"></i> 4. Vector Addition and Subtraction – ဗက်တာပေါင်းခြင်းနှင့် နုတ်ခြင်း</h3>
+
+        <!-- Parallelogram and Triangle Method diagrams from docx page 4 -->
+        <div class="photo-grid">
+          <div class="photo-card">
+            <div class="photo-img" style="height: 220px;">
+              <svg viewBox="0 0 300 220" width="100%" style="max-width: 280px;">
+                <line x1="30" y1="180" x2="180" y2="180" stroke="#1f6390" stroke-width="3" marker-end="url(#pA)"/>
+                <line x1="30" y1="180" x2="110" y2="70" stroke="#2d6a4f" stroke-width="3" marker-end="url(#pB)"/>
+                <line x1="30" y1="180" x2="260" y2="70" stroke="#b13e3e" stroke-width="3" marker-end="url(#pR)"/>
+                <line x1="110" y1="70" x2="260" y2="70" stroke="#5a7a99" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="180" y1="180" x2="260" y2="70" stroke="#5a7a99" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="100" y="200" font-size="13" fill="#1f6390" font-weight="700">Ā</text>
+                <text x="55" y="110" font-size="13" fill="#2d6a4f" font-weight="700">B̄</text>
+                <text x="150" y="105" font-size="13" fill="#b13e3e" font-weight="700">R̄ = Ā + B̄</text>
+                <text x="150" y="215" text-anchor="middle" font-size="11" fill="#5a7a99">Parallelogram Method</text>
+                <defs>
+                  <marker id="pA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1f6390"/></marker>
+                  <marker id="pB" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#2d6a4f"/></marker>
+                  <marker id="pR" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b13e3e"/></marker>
+                </defs>
+              </svg>
+            </div>
+            <div class="photo-caption">Parallelogram Method</div>
+            <div class="photo-sub">R = A + B (diagonal)</div>
+            <div class="photo-source">Source: .docx Page 4</div>
+          </div>
+
+          <div class="photo-card">
+            <div class="photo-img" style="height: 220px;">
+              <svg viewBox="0 0 300 220" width="100%" style="max-width: 280px;">
+                <!-- Tail-to-head -->
+                <line x1="30" y1="180" x2="180" y2="180" stroke="#1f6390" stroke-width="3" marker-end="url(#tA)"/>
+                <line x1="180" y1="180" x2="260" y2="70" stroke="#2d6a4f" stroke-width="3" marker-end="url(#tB)"/>
+                <line x1="30" y1="180" x2="260" y2="70" stroke="#b13e3e" stroke-width="3" marker-end="url(#tC)"/>
+                <text x="95" y="200" font-size="13" fill="#1f6390" font-weight="700">Ā</text>
+                <text x="225" y="140" font-size="13" fill="#2d6a4f" font-weight="700">B̄</text>
+                <text x="120" y="110" font-size="13" fill="#b13e3e" font-weight="700">C̄ = Ā + B̄</text>
+                <text x="150" y="215" text-anchor="middle" font-size="11" fill="#5a7a99">Graphical, Tail-to-Head</text>
+                <defs>
+                  <marker id="tA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1f6390"/></marker>
+                  <marker id="tB" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#2d6a4f"/></marker>
+                  <marker id="tC" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b13e3e"/></marker>
+                </defs>
+              </svg>
+            </div>
+            <div class="photo-caption">Triangle Method</div>
+            <div class="photo-sub">Tail-to-head graphical addition</div>
+            <div class="photo-source">Source: .docx Page 4</div>
+          </div>
+        </div>
+
+        <h4>4.1 Vector Addition</h4>
+        <p>Vectors are added by adding their corresponding components.</p>
+        <p class="my-text">ဗက်တာများကို ပေါင်းရာတွင် တူညီသော ဝင်ရိုးအလိုက် အစိတ်အပိုင်းများကို ပေါင်းရသည်။</p>
+        <div class="formula-box">A + B = (A<sub>x</sub> + B<sub>x</sub>)a<sub>x</sub> + (A<sub>y</sub> + B<sub>y</sub>)a<sub>y</sub> + (A<sub>z</sub> + B<sub>z</sub>)a<sub>z</sub></div>
+
+        <h4>4.2 Vector Subtraction</h4>
+        <div class="formula-box">A − B = (A<sub>x</sub> − B<sub>x</sub>)a<sub>x</sub> + (A<sub>y</sub> − B<sub>y</sub>)a<sub>y</sub> + (A<sub>z</sub> − B<sub>z</sub>)a<sub>z</sub></div>
+
+        <h4>Worked Example 02</h4>
+        <p><strong>Given:</strong> A = 3a<sub>x</sub> + 4a<sub>y</sub> + 2a<sub>z</sub> &nbsp; B = 2a<sub>x</sub> − a<sub>y</sub> + 5a<sub>z</sub></p>
+        <div class="example-box">
+          <div class="step"><strong>Addition:</strong> A + B = <strong>5a<sub>x</sub> + 3a<sub>y</sub> + 7a<sub>z</sub></strong></div>
+          <div class="step"><strong>Subtraction:</strong> A − B = <strong>a<sub>x</sub> + 5a<sub>y</sub> − 3a<sub>z</sub></strong></div>
+        </div>
+
+        <h4>EP Engineering Application – Superposition Principle</h4>
+        <p>When several electric charges produce electric fields at the same point, the resultant field is the vector sum of the individual fields.</p>
+        <p class="my-text">လျှပ်စစ်ဓာတ်များစွာ ဖြစ်ပေါ်စေသော လျှပ်စစ်စက်ကွင်းများကို Superposition Principle အရ ဗက်တာပေါင်းခြင်းဖြင့် စုစုပေါင်းစက်ကွင်းကို ရှာဖွေနိုင်သည်။</p>
+        <div class="formula-box">E<sub>total</sub> = Σ<sub>i=1</sub><sup>n</sup> E<sub>i</sub></div>
+
+        <!-- Interactive Addition/Subtraction Calculator -->
+        <h4>Interactive Addition &amp; Subtraction Calculator</h4>
+        <div class="grid-2">
+          <div>
+            <div class="slider-row"><label>A<sub>x</sub></label><input type="range" id="aAx" min="-10" max="10" step="0.5" value="3"><span class="val" id="aAxVal">3.0</span></div>
+            <div class="slider-row"><label>A<sub>y</sub></label><input type="range" id="aAy" min="-10" max="10" step="0.5" value="4"><span class="val" id="aAyVal">4.0</span></div>
+            <div class="slider-row"><label>A<sub>z</sub></label><input type="range" id="aAz" min="-10" max="10" step="0.5" value="2"><span class="val" id="aAzVal">2.0</span></div>
+          </div>
+          <div>
+            <div class="slider-row"><label>B<sub>x</sub></label><input type="range" id="aBx" min="-10" max="10" step="0.5" value="2"><span class="val" id="aBxVal">2.0</span></div>
+            <div class="slider-row"><label>B<sub>y</sub></label><input type="range" id="aBy" min="-10" max="10" step="0.5" value="-1"><span class="val" id="aByVal">-1.0</span></div>
+            <div class="slider-row"><label>B<sub>z</sub></label><input type="range" id="aBz" min="-10" max="10" step="0.5" value="5"><span class="val" id="aBzVal">5.0</span></div>
+          </div>
+        </div>
+        <div class="calc-output">
+          <div class="out-item"><div class="out-label">A + B</div><div class="out-val" id="addResult">(5.0, 3.0, 7.0)</div></div>
+          <div class="out-item"><div class="out-label">A − B</div><div class="out-val" id="subResult">(1.0, 5.0, -3.0)</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== DOT PRODUCT PANE ========== -->
+    <div id="dot" class="pane">
+      <div class="card">
+        <h3><i class="fas fa-dot-circle"></i> 6. Dot Product (Scalar Product) – ဗက်တာမြှောက်ခြင်း (စကေလာ)</h3>
+        <p>The dot product of two vectors produces a scalar quantity.</p>
+        <p class="my-text">Dot Product သည် ဗက်တာနှစ်ခုကို မြှောက်၍ Scalar တန်ဖိုးတစ်ခု ရရှိစေသော တွက်ချက်မှုဖြစ်သည်။</p>
+
+        <div class="formula-box">A · B = |A| |B| cos θ</div>
+        <p>In Cartesian coordinates:</p>
+        <div class="formula-box">A · B = A<sub>x</sub>B<sub>x</sub> + A<sub>y</sub>B<sub>y</sub> + A<sub>z</sub>B<sub>z</sub></div>
+
+        <!-- Dot product projection diagram from docx page 7 -->
+        <div class="photo-grid" style="grid-template-columns: 1fr;">
+          <div class="photo-card">
+            <div class="photo-img" style="height: 220px;">
+              <svg viewBox="0 0 400 200" width="100%" style="max-width: 380px;">
+                <!-- A along x -->
+                <line x1="40" y1="150" x2="320" y2="150" stroke="#1f6390" stroke-width="3.5" marker-end="url(#dpA)"/>
+                <text x="330" y="155" font-size="14" fill="#1f6390" font-weight="700">A</text>
+                <!-- B angled -->
+                <line x1="40" y1="150" x2="280" y2="40" stroke="#2d6a4f" stroke-width="3.5" marker-end="url(#dpB)"/>
+                <text x="290" y="35" font-size="14" fill="#2d6a4f" font-weight="700">B</text>
+                <!-- Projection -->
+                <line x1="280" y1="40" x2="280" y2="150" stroke="#5a7a99" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="200" y="185" text-anchor="middle" font-size="13" fill="#5a7a99" font-weight="600">|B| cos θ</text>
+                <!-- Angle -->
+                <path d="M80,150 A40,40 0 0,0 70,133" fill="none" stroke="#d49a3a" stroke-width="2"/>
+                <text x="90" y="142" font-size="14" fill="#d49a3a" font-weight="700">θ</text>
+                <text x="200" y="25" text-anchor="middle" font-size="11" fill="#5a7a99">Dot product measures the component of one vector along another</text>
+                <defs>
+                  <marker id="dpA" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1f6390"/></marker>
+                  <marker id="dpB" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2d6a4f"/></marker>
+                </defs>
+              </svg>
+            </div>
+            <div class="photo-caption">Dot Product Projection</div>
+            <div class="photo-sub">|B| cos θ is the projection of B along A</div>
+            <div class="photo-source">Source: .docx Page 7</div>
+          </div>
+        </div>
+
+        <h4>6.1 Special Conditions</h4>
+        <table>
+          <tr><th>Angle</th><th>Dot product</th></tr>
+          <tr><td>0°</td><td>AB</td></tr>
+          <tr><td>30°</td><td>0.866 AB</td></tr>
+          <tr><td>60°</td><td>0.5 AB</td></tr>
+          <tr><td>90°</td><td>0</td></tr>
+          <tr><td>180°</td><td>−AB</td></tr>
+        </table>
+
+        <h4>6.2 Worked Example 04</h4>
+        <p><strong>Given:</strong> A = 2a<sub>x</sub> + 3a<sub>y</sub> + 4a<sub>z</sub> &nbsp; B = 5a<sub>x</sub> − a<sub>y</sub> + 2a<sub>z</sub></p>
+        <div class="example-box">
+          <div class="step">A · B = 2(5) + 3(−1) + 4(2)</div>
+          <div class="step"><strong>A · B = 15</strong></div>
+        </div>
+
+        <h4>6.3 Electrical Engineering Application – Electric Flux</h4>
+        <p>Electric flux through a flat surface in a uniform field:</p>
+        <div class="formula-box">Ψ = D · S = D S cos θ</div>
+        <p><strong>Given:</strong> D = 0.02 C/m², S = 0.5 m², θ = 60°.</p>
+        <div class="example-box">
+          <div class="step">Ψ = 0.02(0.5) cos 60° = <strong>0.005 C</strong></div>
+        </div>
+        <p class="my-text">လျှပ်စစ်စက်ကွင်းသည် မျက်နှာပြင်ကို ထောင့်မှန်ဖြတ်သန်းပါက Flux အများဆုံးဖြစ်ပြီး မျက်နှာပြင်နှင့် အပြိုင်ဖြစ်ပါက Flux သုညဖြစ်သည်။</p>
+
+        <!-- Interactive Dot Product Calculator -->
+        <h4>Interactive Laboratory 02 – Dot Product</h4>
+        <div class="slider-row"><label>|A|</label><input type="range" id="dotA" min="1" max="10" step="0.5" value="5"><span class="val" id="dotAVal">5.0</span></div>
+        <div class="slider-row"><label>|B|</label><input type="range" id="dotB" min="1" max="10" step="0.5" value="4"><span class="val" id="dotBVal">4.0</span></div>
+        <div class="slider-row"><label>Angle θ</label><input type="range" id="dotTheta" min="0" max="180" step="5" value="60"><span class="val" id="dotThetaVal">60°</span></div>
+        <div class="calc-output">
+          <div class="out-item"><div class="out-label">Dot product A·B</div><div class="out-val" id="dotResult">10.000</div></div>
+          <div class="out-item"><div class="out-label">Formula</div><div class="out-val" id="dotFormula">AB cos θ</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== CROSS PRODUCT PANE ========== -->
+    <div id="cross" class="pane">
+      <div class="card">
+        <h3><i class="fas fa-times"></i> 7. Cross Product (Vector Product) – ဗက်တာနှစ်ခု၏ ဗက်တာမြှောက်လဒ်</h3>
+        <p>The cross product produces a new vector perpendicular to both original vectors.</p>
+        <p class="my-text">Cross Product သည် မူလဗက်တာနှစ်ခုစလုံးနှင့် ထောင့်မှန်ကျသော ဗက်တာအသစ်တစ်ခုကို ဖြစ်ပေါ်စေသည်။</p>
+
+        <div class="formula-box">A × B = AB sin θ a<sub>n</sub></div>
+
+        <!-- Cross product right-hand rule diagrams from docx page 8 -->
+        <div class="photo-grid">
+          <div class="photo-card">
+            <div class="photo-img" style="height: 220px;">
+              <svg viewBox="0 0 300 220" width="100%" style="max-width: 280px;">
+                <!-- a and b in plane -->
+                <line x1="40" y1="170" x2="220" y2="170" stroke="#e74c3c" stroke-width="3" marker-end="url(#cpA)"/>
+                <line x1="40" y1="170" x2="160" y2="90" stroke="#2d6a4f" stroke-width="3" marker-end="url(#cpB)"/>
+                <text x="230" y="175" font-size="14" fill="#e74c3c" font-weight="700">a</text>
+                <text x="170" y="85" font-size="14" fill="#2d6a4f" font-weight="700">b</text>
+                <!-- Parallelogram -->
+                <polygon points="40,170 220,170 280,110 160,90" fill="#e8f0fa" opacity="0.6" stroke="#5a7a99" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="170" y="135" font-size="13" fill="#5a7a99" font-weight="600">|a×b|</text>
+                <!-- Vertical vector -->
+                <line x1="40" y1="170" x2="40" y2="30" stroke="#1f6390" stroke-width="3.5" marker-end="url(#cpRes)"/>
+                <text x="50" y="50" font-size="15" fill="#1f6390" font-weight="700">a×b</text>
+                <!-- Angle -->
+                <path d="M80,170 A40,40 0 0,0 74,150" fill="none" stroke="#d49a3a" stroke-width="2"/>
+                <text x="90" y="160" font-size="12" fill="#d49a3a" font-weight="700">θ</text>
+                <text x="150" y="215" text-anchor="middle" font-size="10" fill="#5a7a99">Cross-product of two vectors a and b separated by angle θ</text>
+                <defs>
+                  <marker id="cpA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#e74c3c"/></marker>
+                  <marker id="cpB" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#2d6a4f"/></marker>
+                  <marker id="cpRes" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1f6390"/></marker>
+                </defs>
+              </svg>
+            </div>
+            <div class="photo-caption">Cross Product Direction</div>
+            <div class="photo-sub">Vertical arrow is the cross-product value &amp; direction</div>
+            <div class="photo-source">Source: .docx Page 8</div>
+          </div>
+
+          <div class="photo-card">
+            <div class="photo-img" style="height: 220px;">
+              <svg viewBox="0 0 300 220" width="100%" style="max-width: 280px;">
+                <!-- Simplified hand -->
+                <ellipse cx="150" cy="180" rx="60" ry="25" fill="#f5cba7" stroke="#d4a373" stroke-width="1.5"/>
+                <rect x="110" y="140" width="80" height="40" rx="15" fill="#f5cba7" stroke="#d4a373" stroke-width="1.5"/>
+                <!-- Thumb up -->
+                <rect x="170" y="60" width="18" height="85" rx="9" fill="#f5cba7" stroke="#d4a373" stroke-width="1.5"/>
+                <!-- Index -->
+                <rect x="80" y="95" width="50" height="14" rx="7" fill="#f5cba7" stroke="#d4a373" stroke-width="1.5"/>
+                <!-- Middle -->
+                <rect x="75" y="115" width="55" height="14" rx="7" fill="#f5cba7" stroke="#d4a373" stroke-width="1.5"/>
+                <!-- a, b, a×b labels -->
+                <text x="45" y="100" font-size="14" fill="#1f6390" font-weight="700">a</text>
+                <text x="50" y="140" font-size="14" fill="#e74c3c" font-weight="700">b</text>
+                <line x1="180" y1="55" x2="180" y2="20" stroke="#1f6390" stroke-width="2.5" marker-end="url(#handRes)"/>
+                <text x="190" y="25" font-size="14" fill="#1f6390" font-weight="700">a × b</text>
+                <text x="150" y="215" text-anchor="middle" font-size="10" fill="#5a7a99">Right-Hand Rule</text>
+                <defs>
+                  <marker id="handRes" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1f6390"/></marker>
+                </defs>
+              </svg>
+            </div>
+            <div class="photo-caption">Right-Hand Rule</div>
+            <div class="photo-sub">Forefinger a, middle finger b, thumb a×b</div>
+            <div class="photo-source">Source: .docx Page 8</div>
+          </div>
+        </div>
+
+        <h4>7.1 Determinant Method</h4>
+        <div class="formula-box">
+          A × B = | a<sub>x</sub> &nbsp; a<sub>y</sub> &nbsp; a<sub>z</sub> ; A<sub>x</sub> &nbsp; A<sub>y</sub> &nbsp; A<sub>z</sub> ; B<sub>x</sub> &nbsp; B<sub>y</sub> &nbsp; B<sub>z</sub> |
+        </div>
+        <div class="formula-box" style="font-size: 0.95rem;">
+          = (A<sub>y</sub>B<sub>z</sub> − A<sub>z</sub>B<sub>y</sub>)a<sub>x</sub> + (A<sub>z</sub>B<sub>x</sub> − A<sub>x</sub>B<sub>z</sub>)a<sub>y</sub> + (A<sub>x</sub>B<sub>y</sub> − A<sub>y</sub>B<sub>x</sub>)a<sub>z</sub>
+        </div>
+
+        <h4>7.2 Unit Vector Rules</h4>
+        <table>
+          <tr><th>×</th><th>a<sub>x</sub></th><th>a<sub>y</sub></th><th>a<sub>z</sub></th></tr>
+          <tr><td>a<sub>x</sub></td><td>0</td><td>a<sub>z</sub></td><td>−a<sub>y</sub></td></tr>
+          <tr><td>a<sub>y</sub></td><td>−a<sub>z</sub></td><td>0</td><td>a<sub>x</sub></td></tr>
+          <tr><td>a<sub>z</sub></td><td>a<sub>y</sub></td><td>−a<sub>x</sub></td><td>0</td></tr>
+        </table>
+
+        <h4>7.3 Worked Example 05</h4>
+        <p><strong>Given:</strong> A = 2a<sub>x</sub> + 3a<sub>y</sub> &nbsp; B = 4a<sub>x</sub> + 5a<sub>y</sub></p>
+        <div class="example-box">
+          <div class="step">A × B = (2 × 5 − 3 × 4)a<sub>z</sub></div>
+          <div class="step"><strong>A × B = −2a<sub>z</sub></strong></div>
+        </div>
+
+        <h4>7.4 Electrical Motor Application</h4>
+        <p>Magnetic force acting on a straight current-carrying conductor in a uniform magnetic field:</p>
+        <div class="formula-box">F = I L × B &nbsp; → &nbsp; F = B I L sin θ</div>
+        <p><strong>Given:</strong> B = 0.8 T, I = 10 A, L = 0.25 m, θ = 90°.</p>
+        <div class="example-box">
+          <div class="step">F = 0.8 × 10 × 0.25 × 1 = <strong>2 N</strong></div>
+        </div>
+        <p class="my-text">ဤသဘောတရားသည် Electric Motor များတွင် လျှပ်စစ်စွမ်းအင်မှ စက်မှုစွမ်းအင်သို့ ပြောင်းလဲခြင်း၏ အခြေခံဖြစ်သည်။</p>
+
+        <!-- Interactive Cross Product Calculator -->
+        <h4>Interactive Laboratory 02 – Cross Product</h4>
+        <div class="slider-row"><label>|A|</label><input type="range" id="cpA" min="1" max="10" step="0.5" value="5"><span class="val" id="cpAVal">5.0</span></div>
+        <div class="slider-row"><label>|B|</label><input type="range" id="cpB" min="1" max="10" step="0.5" value="4"><span class="val" id="cpBVal">4.0</span></div>
+        <div class="slider-row"><label>Angle θ</label><input type="range" id="cpTheta" min="0" max="180" step="5" value="60"><span class="val" id="cpThetaVal">60°</span></div>
+        <div class="calc-output">
+          <div class="out-item"><div class="out-label">Cross product |A×B|</div><div class="out-val" id="cpResult">17.321</div></div>
+          <div class="out-item"><div class="out-label">Direction</div><div class="out-val" id="cpDir">Perpendicular (Right-Hand Rule)</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== COORDINATE SYSTEMS PANE ========== -->
+    <div id="coords" class="pane">
+      <div class="card">
+        <h3><i class="fas fa-globe"></i> 8. Coordinate Systems – ကိုဩဒိနိတ်စနစ်များ</h3>
+
+        <h4>8.1 Cartesian Coordinate System</h4>
+        <!-- Cartesian 3D diagram from docx page 10 -->
+        <div class="photo-grid" style="grid-template-columns: 1fr;">
+          <div class="photo-card">
+            <div class="photo-img" style="height: 240px;">
+              <svg viewBox="0 0 360 240" width="100%" style="max-width: 340px;">
+                <!-- Axes -->
+                <line x1="110" y1="140" x2="110" y2="30" stroke="#0b2b4f" stroke-width="2.5" marker-end="url(#zA)"/>
+                <line x1="110" y1="140" x2="320" y2="140" stroke="#0b2b4f" stroke-width="2.5" marker-end="url(#yA)"/>
+                <line x1="110" y1="140" x2="30" y2="200" stroke="#0b2b4f" stroke-width="2.5" marker-end="url(#xA)"/>
+                <text x="115" y="30" font-size="13" fill="#0b2b4f" font-weight="700">Z</text>
+                <text x="325" y="145" font-size="13" fill="#0b2b4f" font-weight="700">Y</text>
+                <text x="20" y="210" font-size="13" fill="#0b2b4f" font-weight="700">X</text>
+                <text x="100" y="155" font-size="12" fill="#5a7a99">O</text>
+                <!-- Point P -->
+                <circle cx="230" cy="65" r="6" fill="#2ecc71"/>
+                <text x="240" y="60" font-size="12" fill="#2d6a4f" font-weight="700">P(x, y, z)</text>
+                <!-- Projection lines -->
+                <line x1="230" y1="65" x2="230" y2="140" stroke="#5a7a99" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="230" y1="140" x2="110" y2="140" stroke="#5a7a99" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="230" y1="65" x2="110" y2="140" stroke="#85c1e9" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <text x="170" y="130" font-size="10" fill="#5a7a99">X-coordinate</text>
+                <text x="200" y="155" font-size="10" fill="#5a7a99">Y-coordinate</text>
+                <text x="250" y="100" font-size="10" fill="#5a7a99">Z-coordinate</text>
+                <defs>
+                  <marker id="zA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b2b4f"/></marker>
+                  <marker id="yA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b2b4f"/></marker>
+                  <marker id="xA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0b2b4f"/></marker>
+                </defs>
+              </svg>
+            </div>
+            <div class="photo-caption">Cartesian Coordinate System</div>
+            <div class="photo-sub">x, y, z axes · r = √(x²+y²+z²)</div>
+            <div class="photo-source">Source: .docx Page 10</div>
+          </div>
+        </div>
+
+        <div class="formula-box">r = √(x² + y² + z²)</div>
+
+        <h4>Coordinate Transformation Formulas</h4>
+        <table>
+          <tr><th>From</th><th>To</th><th>Formulas</th></tr>
+          <tr><td>Cartesian</td><td>Cylindrical</td><td>ρ = √(x²+y²); φ = atan2(y,x); z unchanged</td></tr>
+          <tr><td>Cartesian</td><td>Spherical</td><td>r = √(x²+y²+z²); θ = acos(z/r); φ = atan2(y,x)</td></tr>
+          <tr><td>Cylindrical</td><td>Cartesian</td><td>x = ρ cos φ; y = ρ sin φ; z unchanged</td></tr>
+          <tr><td>Spherical</td><td>Cartesian</td><td>x = r sin θ cos φ; y = r sin θ sin φ; z = r cos θ</td></tr>
+        </table>
+
+        <h4>Vector Component Transformation</h4>
+        <div class="formula-box">A<sub>ρ</sub> = A<sub>x</sub> cos φ + A<sub>y</sub> sin φ &nbsp; | &nbsp; A<sub>φ</sub> = −A<sub>x</sub> sin φ + A<sub>y</sub> cos φ</div>
+
+        <!-- Interactive Coordinate Converter -->
+        <h4>Interactive Coordinate Converter</h4>
+        <div class="grid-2">
+          <div>
+            <div class="slider-row"><label>x</label><input type="range" id="cX" min="-10" max="10" step="0.5" value="3"><span class="val" id="cXVal">3.0</span></div>
+            <div class="slider-row"><label>y</label><input type="range" id="cY" min="-10" max="10" step="0.5" value="4"><span class="val" id="cYVal">4.0</span></div>
+            <div class="slider-row"><label>z</label><input type="range" id="cZ" min="-10" max="10" step="0.5" value="5"><span class="val" id="cZVal">5.0</span></div>
+          </div>
+          <div>
+            <div class="calc-output" style="grid-template-columns: 1fr;">
+              <div class="out-item"><div class="out-label">Cylindrical (ρ, φ, z)</div><div class="out-val" id="cCyl">(5.00, 53.13°, 5.00)</div></div>
+              <div class="out-item"><div class="out-label">Spherical (r, θ, φ)</div><div class="out-val" id="cSph">(7.07, 45.00°, 53.13°)</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Differential Elements -->
+        <h4>Differential Elements</h4>
+        <table>
+          <tr><th>System</th><th>Length</th><th>Area</th><th>Volume</th></tr>
+          <tr><td>Cartesian</td><td>dx, dy, dz</td><td>dx dy</td><td>dx dy dz</td></tr>
+          <tr><td>Cylindrical</td><td>dρ, ρ dφ, dz</td><td>ρ dρ dφ</td><td>ρ dρ dφ dz</td></tr>
+          <tr><td>Spherical</td><td>dr, r dθ, r sinθ dφ</td><td>r² sinθ dθ dφ</td><td>r² sinθ dr dθ dφ</td></tr>
+        </table>
+
+        <!-- Interactive Volume Calculator -->
+        <h4>Interactive Volume Calculator</h4>
+        <div class="grid-2">
+          <div>
+            <h4>Cylinder Volume</h4>
+            <div class="slider-row"><label>R (m)</label><input type="range" id="volR" min="0.5" max="5" step="0.1" value="2"><span class="val" id="volRVal">2.0 m</span></div>
+            <div class="slider-row"><label>h (m)</label><input type="range" id="volH" min="0.5" max="10" step="0.1" value="5"><span class="val" id="volHVal">5.0 m</span></div>
+            <div class="calc-output">
+              <div class="out-item"><div class="out-label">Volume</div><div class="out-val" id="cylVol">62.83 m³</div></div>
+            </div>
+          </div>
+          <div>
+            <h4>Sphere Volume</h4>
+            <div class="slider-row"><label>R (m)</label><input type="range" id="sphR" min="0.5" max="5" step="0.1" value="3"><span class="val" id="sphRVal">3.0 m</span></div>
+            <div class="calc-output">
+              <div class="out-item"><div class="out-label">Volume</div><div class="out-val" id="sphVol">113.10 m³</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== DIFFERENTIAL OPERATORS PANE ========== -->
+    <div id="diff" class="pane">
+      <div class="card">
+        <h3><i class="fas fa-calculus"></i> Differential Operators – Gradient, Divergence, Curl</h3>
+
+        <h4>Gradient</h4>
+        <p>Gives the direction and rate of fastest increase of a scalar field.</p>
+        <p class="my-text">စကေလာစက်ကွင်း အမြန်ဆုံးတိုးသည့် ဦးတည်ရာနှင့် နှုန်းကို ဖော်ပြသည်။</p>
+        <div class="formula-box">∇V = (∂V/∂x)a<sub>x</sub> + (∂V/∂y)a<sub>y</sub> + (∂V/∂z)a<sub>z</sub></div>
+        <p>Electric field: E = −∇V</p>
+
+        <h4>Divergence</h4>
+        <p>Gives net outward flux per unit volume.</p>
+        <p class="my-text">တစ်ယူနစ်ထုထည်အလိုက် အသားတင်ဖြာထွက်မှုကို ဖော်ပြသည်။</p>
+        <div class="formula-box">∇·A = ∂A<sub>x</sub>/∂x + ∂A<sub>y</sub>/∂y + ∂A<sub>z</sub>/∂z</div>
+
+        <h4>Curl</h4>
+        <p>Gives local circulation of a vector field.</p>
+        <p class="my-text">ဗက်တာစက်ကွင်း၏ ဒေသတွင်းလည်ပတ်မှုကို ဖော်ပြသည်။</p>
+        <div class="formula-box" style="font-size: 0.95rem;">∇×A = (∂A<sub>z</sub>/∂y − ∂A<sub>y</sub>/∂z)a<sub>x</sub> + (∂A<sub>x</sub>/∂z − ∂A<sub>z</sub>/∂x)a<sub>y</sub> + (∂A<sub>y</sub>/∂x − ∂A<sub>x</sub>/∂y)a<sub>z</sub></div>
+
+        <!-- Interactive Gradient Calculator -->
+        <h4>Interactive Gradient Calculator (V = k₁x² + k₂y² + k₃z)</h4>
+        <div class="grid-3">
+          <div class="slider-row"><label>k₁</label><input type="range" id="gk1" min="1" max="10" step="0.5" value="3"><span class="val" id="gk1Val">3.0</span></div>
+          <div class="slider-row"><label>x</label><input type="range" id="gx" min="-5" max="5" step="0.5" value="2"><span class="val" id="gxVal">2.0</span></div>
+          <div class="slider-row"><label>k₂</label><input type="range" id="gk2" min="1" max="10" step="0.5" value="2"><span class="val" id="gk2Val">2.0</span></div>
+          <div class="slider-row"><label>y</label><input type="range" id="gy" min="-5" max="5" step="0.5" value="3"><span class="val" id="gyVal">3.0</span></div>
+          <div class="slider-row"><label>k₃</label><input type="range" id="gk3" min="1" max="10" step="0.5" value="5"><span class="val" id="gk3Val">5.0</span></div>
+        </div>
+        <div class="calc-output">
+          <div class="out-item"><div class="out-label">∇V</div><div class="out-val" id="gradResult">(12.0, 12.0, 5.0)</div></div>
+          <div class="out-item"><div class="out-label">E = −∇V</div><div class="out-val" id="gradE">(−12.0, −12.0, −5.0)</div></div>
+        </div>
+
+        <!-- Interactive Divergence Calculator -->
+        <h4>Interactive Divergence Calculator</h4>
+        <div class="slider-row"><label>A<sub>x</sub> coefficient a</label><input type="range" id="dA" min="1" max="10" step="0.5" value="2"><span class="val" id="dAVal">2.0</span></div>
+        <div class="slider-row"><label>A<sub>y</sub> coefficient b</label><input type="range" id="dB" min="1" max="10" step="0.5" value="3"><span class="val" id="dBVal">3.0</span></div>
+        <div class="slider-row"><label>A<sub>z</sub> coefficient c</label><input type="range" id="dC" min="1" max="10" step="0.5" value="4"><span class="val" id="dCVal">4.0</span></div>
+        <div class="calc-output">
+          <div class="out-item"><div class="out-label">∇·A (for A = ax·a<sub>x</sub> + by·a<sub>y</sub> + cz·a<sub>z</sub>)</div><div class="out-val" id="divResult">9.0</div></div>
+          <div class="out-item"><div class="out-label">Physical meaning</div><div class="out-val" id="divMeaning">Positive divergence (source)</div></div>
+        </div>
+
+        <!-- Interactive Curl Calculator -->
+        <h4>Interactive Curl Calculator (A = −ky a<sub>x</sub> + kx a<sub>y</sub>)</h4>
+        <div class="slider-row"><label>k</label><input type="range" id="curlK" min="0.5" max="10" step="0.5" value="2"><span class="val" id="curlKVal">2.0</span></div>
+        <div class="calc-output">
+          <div class="out-item"><div class="out-label">∇×A</div><div class="out-val" id="curlResult">(0, 0, 4.0)</div></div>
+          <div class="out-item"><div class="out-label">Physical meaning</div><div class="out-val" id="curlMeaning">Rotation in z-direction</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== LAB & EXERCISES PANE ========== -->
+    <div id="lab" class="pane">
+      <div class="card">
+        <h3><i class="fas fa-flask"></i> Week 02 Practical Workbook – Vector Lab</h3>
+        <p>Enter inputs and click Calculate to verify against theory.</p>
+
+        <table class="lab-table" id="vecLab">
+          <thead>
+            <tr><th>Experiment</th><th>Input A</th><th>Input B</th><th>Input C</th><th>Result</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vector Magnitude</td>
+              <td>A<sub>x</sub>: <input type="number" id="labAx" value="3" step="0.1"></td>
+              <td>A<sub>y</sub>: <input type="number" id="labAy" value="4" step="0.1"></td>
+              <td>A<sub>z</sub>: <input type="number" id="labAz" value="12" step="0.1"></td>
+              <td class="resCell" id="labMag">—</td>
+            </tr>
+            <tr>
+              <td>Addition X</td>
+              <td>A<sub>x</sub>: <input type="number" id="labAddAx" value="2" step="0.1"></td>
+              <td>B<sub>x</sub>: <input type="number" id="labAddBx" value="1" step="0.1"></td>
+              <td>A<sub>y</sub>: <input type="number" id="labAddAy" value="3" step="0.1"></td>
+              <td class="resCell" id="labAdd">—</td>
+            </tr>
+            <tr>
+              <td>Dot Product</td>
+              <td>A = (<input type="number" id="labDotAx" value="2" step="0.1">, <input type="number" id="labDotAy" value="3" step="0.1">, <input type="number" id="labDotAz" value="4" step="0.1">)</td>
+              <td>B = (<input type="number" id="labDotBx" value="1" step="0.1">, <input type="number" id="labDotBy" value="-2" step="0.1">, <input type="number" id="labDotBz" value="5" step="0.1">)</td>
+              <td>—</td>
+              <td class="resCell" id="labDot">—</td>
+            </tr>
+            <tr>
+              <td>Cross Product Z</td>
+              <td>A = (<input type="number" id="labCrAx" value="2" step="0.1">, <input type="number" id="labCrAy" value="3" step="0.1">)</td>
+              <td>B = (<input type="number" id="labCrBx" value="1" step="0.1">, <input type="number" id="labCrBy" value="-2" step="0.1">)</td>
+              <td>—</td>
+              <td class="resCell" id="labCr">—</td>
+            </tr>
+            <tr>
+              <td>Cartesian Radius</td>
+              <td>x: <input type="number" id="labRx" value="3" step="0.1"></td>
+              <td>y: <input type="number" id="labRy" value="4" step="0.1"></td>
+              <td>z: <input type="number" id="labRz" value="5" step="0.1"></td>
+              <td class="resCell" id="labRad">—</td>
+            </tr>
+            <tr>
+              <td>Cylindrical ρ</td>
+              <td>x: <input type="number" id="labCx" value="3" step="0.1"></td>
+              <td>y: <input type="number" id="labCy" value="4" step="0.1"></td>
+              <td>—</td>
+              <td class="resCell" id="labCyl">—</td>
+            </tr>
+            <tr>
+              <td>Electric Flux</td>
+              <td>D: <input type="number" id="labD" value="0.03" step="0.01"> C/m²</td>
+              <td>S: <input type="number" id="labS" value="2" step="0.1"> m²</td>
+              <td>θ: <input type="number" id="labTheta" value="60" step="5">°</td>
+              <td class="resCell" id="labFlux">—</td>
+            </tr>
+            <tr>
+              <td>Motor Force</td>
+              <td>B: <input type="number" id="labB" value="0.5" step="0.1"> T</td>
+              <td>I: <input type="number" id="labI" value="20" step="1"> A</td>
+              <td>L: <input type="number" id="labL" value="0.4" step="0.1"> m</td>
+              <td class="resCell" id="labForce">—</td>
+            </tr>
+          </tbody>
+        </table>
+        <button class="btn" id="calcVecLab"><i class="fas fa-sync-alt"></i> Calculate All</button>
+        <span id="vecLabFeedback" style="margin-left: 14px;"></span>
+
+        <hr>
+
+        <h4><i class="fas fa-table"></i> Formula Reference</h4>
+        <table>
+          <tr><th>Topic</th><th>Myanmar</th><th>Formula / Example</th></tr>
+          <tr><td>Scalar and vector</td><td>စကေလာသည် ပမာဏသာရှိပြီး ဗက်တာတွင် ပမာဏနှင့် ဦးတည်ရာရှိသည်။</td><td>A = (3,4,12); |A| = √(9+16+144) = 13</td></tr>
+          <tr><td>Addition and subtraction</td><td>တူညီသော ဝင်ရိုးအစိတ်အပိုင်းများကို ပေါင်းခြင်း နုတ်ခြင်း ပြုလုပ်ပါ။</td><td>(2,3,4) + (1,−2,5) = (3,1,9)</td></tr>
+          <tr><td>Unit vector</td><td>သုညမဟုတ်သော ဗက်တာကို ၎င်း၏ ပမာဏဖြင့် စားပါ။</td><td>(6,8,0)/10 = (0.6,0.8,0)</td></tr>
+          <tr><td>Dot product</td><td>သက်ဆိုင်ရာ အစိတ်အပိုင်းများကို မြှောက်၍ ပေါင်းပါ။ ရလဒ်သည် စကေလာဖြစ်သည်။</td><td>A·B = AxBx + AyBy + AzBz; (2,3,4)·(1,2,3) = 20</td></tr>
+          <tr><td>Cross product</td><td>ရလဒ်သည် မူလဗက်တာနှစ်ခုနှင့် ထောင့်မှန်ကျသည်။ ညာလက်စည်းမျဉ်းကို အသုံးပြုပါ။</td><td>(1,2,0)×(3,4,0) = (0,0,−2)</td></tr>
+          <tr><td>Cartesian coordinates</td><td>ထောင့်မှန်ဝင်ရိုး x,y,z သုံးခုဖြင့် နေရာကို ဖော်ပြသည်။</td><td>r = √(x²+y²+z²)</td></tr>
+          <tr><td>Cylindrical coordinates</td><td>z ဝင်ရိုးမှ အကွာအဝေးနှင့် လှည့်ထောင့်၊ အမြင့်တို့ဖြင့် ဖော်ပြသည်။</td><td>ρ = √(x²+y²); φ = atan2(y,x); z unchanged</td></tr>
+          <tr><td>Spherical coordinates</td><td>မူလမှတ်မှ အကွာအဝေး၊ +z မှ တိုင်းသော θ နှင့် လှည့်ထောင့် φ တို့ဖြင့် ဖော်ပြသည်။</td><td>r = √(x²+y²+z²); θ = acos(z/r); φ = atan2(y,x)</td></tr>
+          <tr><td>Coordinate transformations</td><td>ကိုဩဒိနိတ်ပြောင်းရာတွင် ထောင့်၏ quadrant ကို စစ်ဆေးပါ။</td><td>x = ρ cos φ; y = ρ sin φ; spherical: x = r sinθ cosφ; y = r sinθ sinφ; z = r cosθ</td></tr>
+          <tr><td>Vector component transformation</td><td>နေရာကို ပြောင်းခြင်းနှင့် ဗက်တာအစိတ်အပိုင်းပြောင်းခြင်း မတူပါ။</td><td>Aρ = Ax cosφ + Ay sinφ; Aφ = −Ax sinφ + Ay cosφ</td></tr>
+          <tr><td>Differential elements</td><td>ထုထည်အလွန်သေးငယ်သော အစိတ်အပိုင်းတွင် စနစ်၏ scale factor ထည့်ရသည်။ ထောင့်ကို radians သုံးပါ။</td><td>dV = dx dy dz; ρ dρ dφ dz; r² sinθ dr dθ dφ</td></tr>
+          <tr><td>Gradient</td><td>စကေလာစက်ကွင်း အမြန်ဆုံးတိုးသည့် ဦးတည်ရာနှင့် နှုန်းကို ဖော်ပြသည်။</td><td>V = 3x²+2y²+5z; ∇V = (6x,4y,5); E = −∇V</td></tr>
+          <tr><td>Divergence</td><td>တစ်ယူနစ်ထုထည်အလိုက် အသားတင်ဖြာထွက်မှုကို ဖော်ပြသည်။</td><td>∇·A = ∂Ax/∂x+∂Ay/∂y+∂Az/∂z; A = (2x,3y,4z) gives 9</td></tr>
+          <tr><td>Curl</td><td>ဗက်တာစက်ကွင်း၏ ဒေသတွင်းလည်ပတ်မှုကို ဖော်ပြသည်။</td><td>∇×A = (∂Az/∂y−∂Ay/∂z, ∂Ax/∂z−∂Az/∂x, ∂Ay/∂x−∂Ax/∂y); A = (−y,x,0) gives (0,0,2)</td></tr>
+          <tr><td>Engineering applications</td><td>လျှပ်စစ် flux၊ မော်တာအားနှင့် လျှပ်စစ်စက်ကွင်းများတွင် ဗက်တာတွက်ချက်မှုကို အသုံးပြုသည်။</td><td>Flux = DS cosθ; F = BIL sinθ; H = I/(2πρ) for infinite wire</td></tr>
+        </table>
+      </div>
+
+      <!-- Student Exercises -->
+      <div class="card" style="margin-top: 24px;">
+        <h3><i class="fas fa-pen"></i> Student Exercises – Answer &amp; Check</h3>
+        <table>
+          <tr><th>No.</th><th>Question</th><th>Your answer</th><th>Check</th></tr>
+          <tr><td>1</td><td>Magnitude of A = (3, 4, 12)</td><td><input type="text" id="se1" placeholder="value"></td><td><button class="btn-outline btn" onclick="checkStudentEx(1)">Check</button></td></tr>
+          <tr><td>2</td><td>Addition: (2,3,4) + (1,-2,5)</td><td><input type="text" id="se2" placeholder="(x, y, z)"></td><td><button class="btn-outline btn" onclick="checkStudentEx(2)">Check</button></td></tr>
+          <tr><td>3</td><td>Dot product: (2,3,4)·(1,-2,5)</td><td><input type="text" id="se3" placeholder="value"></td><td><button class="btn-outline btn" onclick="checkStudentEx(3)">Check</button></td></tr>
+          <tr><td>4</td><td>Cross product Z: (2,3,0)×(1,-2,0)</td><td><input type="text" id="se4" placeholder="Z value"></td><td><button class="btn-outline btn" onclick="checkStudentEx(4)">Check</button></td></tr>
+          <tr><td>5</td><td>Cylindrical radius from (3, 4, 5)</td><td><input type="text" id="se5" placeholder="value"></td><td><button class="btn-outline btn" onclick="checkStudentEx(5)">Check</button></td></tr>
+          <tr><td>6</td><td>Spherical polar angle from (3, 4, 5)</td><td><input type="text" id="se6" placeholder="degrees"></td><td><button class="btn-outline btn" onclick="checkStudentEx(6)">Check</button></td></tr>
+          <tr><td>7</td><td>Electric flux: D=0.03 C/m², S=2 m², θ=60°</td><td><input type="text" id="se7" placeholder="value"></td><td><button class="btn-outline btn" onclick="checkStudentEx(7)">Check</button></td></tr>
+          <tr><td>8</td><td>Motor force: B=0.5 T, I=20 A, L=0.4 m, θ=90°</td><td><input type="text" id="se8" placeholder="value"></td><td><button class="btn-outline btn" onclick="checkStudentEx(8)">Check</button></td></tr>
+        </table>
+        <div id="studentExFeedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <!-- ========== QUIZ PANE ========== -->
+    <div id="quiz" class="pane">
+      <div class="card">
+        <h3><i class="fas fa-question-circle"></i> Week 02 Quiz</h3>
+        <div id="quizContainer">
+          <div class="quiz-question" data-q="0">
+            <p><strong>1. Which of the following is a scalar quantity?</strong></p>
+            <label class="quiz-option"><input type="radio" name="q0" value="A"> Force</label>
+            <label class="quiz-option"><input type="radio" name="q0" value="B"> Electric field intensity</label>
+            <label class="quiz-option"><input type="radio" name="q0" value="C"> Electric potential</label>
+            <label class="quiz-option"><input type="radio" name="q0" value="D"> Magnetic flux density</label>
+          </div>
+          <div class="quiz-question" data-q="1">
+            <p><strong>2. The magnitude of A = 3a<sub>x</sub> + 4a<sub>y</sub> + 12a<sub>z</sub> is:</strong></p>
+            <label class="quiz-option"><input type="radio" name="q1" value="A"> 19</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="B"> 13</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="C"> 12</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="D"> 169</label>
+          </div>
+          <div class="quiz-question" data-q="2">
+            <p><strong>3. A unit vector has magnitude:</strong></p>
+            <label class="quiz-option"><input type="radio" name="q2" value="A"> 0</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="B"> 1</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="C"> Infinity</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="D"> Depends on direction</label>
+          </div>
+          <div class="quiz-question" data-q="3">
+            <p><strong>4. The dot product of two perpendicular vectors is:</strong></p>
+            <label class="quiz-option"><input type="radio" name="q3" value="A"> AB</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="B"> 0</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="C"> −AB</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="D"> 2AB</label>
+          </div>
+          <div class="quiz-question" data-q="4">
+            <p><strong>5. The cross product of a<sub>x</sub> and a<sub>y</sub> is:</strong></p>
+            <label class="quiz-option"><input type="radio" name="q4" value="A"> a<sub>x</sub></label>
+            <label class="quiz-option"><input type="radio" name="q4" value="B"> a<sub>y</sub></label>
+            <label class="quiz-option"><input type="radio" name="q4" value="C"> a<sub>z</sub></label>
+            <label class="quiz-option"><input type="radio" name="q4" value="D"> 0</label>
+          </div>
+          <div class="quiz-question" data-q="5">
+            <p><strong>6. In cylindrical coordinates, ρ equals:</strong></p>
+            <label class="quiz-option"><input type="radio" name="q5" value="A"> √(x²+y²+z²)</label>
+            <label class="quiz-option"><input type="radio" name="q5" value="B"> √(x²+y²)</label>
+            <label class="quiz-option"><input type="radio" name="q5" value="C"> z</label>
+            <label class="quiz-option"><input type="radio" name="q5" value="D"> x + y</label>
+          </div>
+          <div class="quiz-question" data-q="6">
+            <p><strong>7. The electric flux through a surface is Ψ = D·S = DS cos θ. If θ = 90°, Ψ equals:</strong></p>
+            <label class="quiz-option"><input type="radio" name="q6" value="A"> DS</label>
+            <label class="quiz-option"><input type="radio" name="q6" value="B"> 0</label>
+            <label class="quiz-option"><input type="radio" name="q6" value="C"> −DS</label>
+            <label class="quiz-option"><input type="radio" name="q6" value="D"> DS/2</label>
+          </div>
+          <div class="quiz-question" data-q="7">
+            <p><strong>8. The magnetic force on a straight conductor is F = B I L sin θ. If θ = 90°, F equals:</strong></p>
+            <label class="quiz-option"><input type="radio" name="q7" value="A"> 0</label>
+            <label class="quiz-option"><input type="radio" name="q7" value="B"> BIL</label>
+            <label class="quiz-option"><input type="radio" name="q7" value="C"> BIL/2</label>
+            <label class="quiz-option"><input type="radio" name="q7" value="D"> 2BIL</label>
+          </div>
+          <div class="quiz-question" data-q="8">
+            <p><strong>9. For a scalar field V = 3x² + 2y² + 5z, the gradient ∇V at (2, 3, 1) is:</strong></p>
+            <label class="quiz-option"><input type="radio" name="q8" value="A"> (12, 12, 5)</label>
+            <label class="quiz-option"><input type="radio" name="q8" value="B"> (6, 4, 5)</label>
+            <label class="quiz-option"><input type="radio" name="q8" value="C"> (3, 2, 5)</label>
+            <label class="quiz-option"><input type="radio" name="q8" value="D"> (2, 3, 1)</label>
+          </div>
+          <div class="quiz-question" data-q="9">
+            <p><strong>10. In spherical coordinates, θ is measured from:</strong></p>
+            <label class="quiz-option"><input type="radio" name="q9" value="A"> +x axis</label>
+            <label class="quiz-option"><input type="radio" name="q9" value="B"> +y axis</label>
+            <label class="quiz-option"><input type="radio" name="q9" value="C"> +z axis</label>
+            <label class="quiz-option"><input type="radio" name="q9" value="D"> Origin</label>
+          </div>
+        </div>
+        <button class="btn" id="submitQuiz"><i class="fas fa-check-circle"></i> Submit Quiz</button>
+        <div id="quizFeedback" class="feedback" style="margin-top: 16px;"></div>
+      </div>
+    </div>
+
+    <!-- ========== TEACHING NOTES PANE ========== -->
+    <div id="teaching" class="pane">
+      <div class="card">
+        <h3><i class="fas fa-chalkboard-teacher"></i> Lecturer Teaching Notes – Week 02</h3>
+        <ul style="margin-left: 20px; line-height: 1.8;">
+          <li><strong>Topic:</strong> Vector Analysis and Coordinate Systems (EP-EMF-204).</li>
+          <li><strong>Learning outcomes:</strong> Differentiate scalar and vector quantities; perform vector operations; calculate dot and cross products; understand three coordinate systems; perform coordinate transformations; calculate differential elements; apply gradient, divergence, and curl.</li>
+          <li><strong>Bilingual delivery:</strong> Use English for formulas and technical terms; Myanmar for conceptual explanations.</li>
+          <li><strong>Lab connection:</strong> Practical workbook reinforces vector magnitude, addition/subtraction, dot/cross products, coordinate conversions, electric flux, motor force, and differential operators.</li>
+          <li><strong>Common misconceptions:</strong> Students often confuse dot and cross products; forget the right-hand rule; assume vector component transformation is the same as coordinate transformation; neglect quadrant checks in atan2; ignore radians in differential elements.</li>
+          <li><strong>Safety:</strong> Simulation and theoretical calculations only; no mains laboratory.</li>
+          <li><strong>Assessment:</strong> Use the quiz (10 questions), student exercises (8 items), interactive calculators, and lab calculations for formative assessment.</li>
+          <li><strong>Next week:</strong> Coulomb's Law and Electric Field Intensity (Week 03).</li>
+        </ul>
+        <hr>
+        <p class="my-text"><strong>ဆရာမှတ်ချက်:</strong> စကေလာနှင့် ဗက်တာကွာခြားချက်၊ ဗက်တာပေါင်းခြင်း/နုတ်ခြင်း၊ Dot Product နှင့် Cross Product တို့၏ ရုပ်ပိုင်းဆိုင်ရာအ�ိပ္ပာယ်၊ ကိုဩဒိနိတ်စနစ်သုံးမျိုးနှင့် အပြန်အလှန်ပြောင်းလဲပုံကို အလေးပေးသင်ကြားပါ။ Gradient, Divergence, Curl တို့ကို Interactive Calculator ဖြင့် လက်တွေ့ပြသပါ။</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <div class="footer-note">
+    <span><i class="far fa-copyright"></i> Electrical Power Engineering · Course 04 · Electromagnetic Fields · Week 02 · EP-EMF-204</span>
+    <span><i class="fas fa-code"></i> Interactive Class Teaching Page</span>
+  </div>
+</div>
+
+<script>
+  // ================= TAB SWITCHING =================
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panes = document.querySelectorAll('.pane');
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.dataset.tab;
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      panes.forEach(p => p.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+    });
+  });
+
+  // ================= LANGUAGE TOGGLE =================
+  const langBtns = document.querySelectorAll('.lang-btn');
+  langBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      langBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // ================= VECTOR MAGNITUDE CALCULATOR =================
+  function updateMag() {
+    const ax = parseFloat(document.getElementById('vAx').value);
+    const ay = parseFloat(document.getElementById('vAy').value);
+    const az = parseFloat(document.getElementById('vAz').value);
+    const mag = Math.sqrt(ax*ax + ay*ay + az*az);
+    document.getElementById('vAxVal').innerText = ax.toFixed(1);
+    document.getElementById('vAyVal').innerText = ay.toFixed(1);
+    document.getElementById('vAzVal').innerText = az.toFixed(1);
+    document.getElementById('vMag').innerText = mag.toFixed(4);
+    if (mag > 0) {
+      document.getElementById('vUnit').innerText = `(${(ax/mag).toFixed(2)}, ${(ay/mag).toFixed(2)}, ${(az/mag).toFixed(2)})`;
+    } else {
+      document.getElementById('vUnit').innerText = '(undefined)';
+    }
+  }
+  ['vAx','vAy','vAz'].forEach(id => document.getElementById(id).addEventListener('input', updateMag));
+  updateMag();
+
+  // ================= ADDITION/SUBTRACTION CALCULATOR =================
+  function updateAddSub() {
+    const ax = parseFloat(document.getElementById('aAx').value);
+    const ay = parseFloat(document.getElementById('aAy').value);
+    const az = parseFloat(document.getElementById('aAz').value);
+    const bx = parseFloat(document.getElementById('aBx').value);
+    const by = parseFloat(document.getElementById('aBy').value);
+    const bz = parseFloat(document.getElementById('aBz').value);
+    document.getElementById('aAxVal').innerText = ax.toFixed(1);
+    document.getElementById('aAyVal').innerText = ay.toFixed(1);
+    document.getElementById('aAzVal').innerText = az.toFixed(1);
+    document.getElementById('aBxVal').innerText = bx.toFixed(1);
+    document.getElementById('aByVal').innerText = by.toFixed(1);
+    document.getElementById('aBzVal').innerText = bz.toFixed(1);
+    document.getElementById('addResult').innerText = `(${(ax+bx).toFixed(1)}, ${(ay+by).toFixed(1)}, ${(az+bz).toFixed(1)})`;
+    document.getElementById('subResult').innerText = `(${(ax-bx).toFixed(1)}, ${(ay-by).toFixed(1)}, ${(az-bz).toFixed(1)})`;
+  }
+  ['aAx','aAy','aAz','aBx','aBy','aBz'].forEach(id => document.getElementById(id).addEventListener('input', updateAddSub));
+  updateAddSub();
+
+  // ================= DOT PRODUCT CALCULATOR =================
+  function updateDot() {
+    const A = parseFloat(document.getElementById('dotA').value);
+    const B = parseFloat(document.getElementById('dotB').value);
+    const theta = parseFloat(document.getElementById('dotTheta').value);
+    const dot = A * B * Math.cos(theta * Math.PI / 180);
+    document.getElementById('dotAVal').innerText = A.toFixed(1);
+    document.getElementById('dotBVal').innerText = B.toFixed(1);
+    document.getElementById('dotThetaVal').innerText = theta + '°';
+    document.getElementById('dotResult').innerText = dot.toFixed(3);
+  }
+  ['dotA','dotB','dotTheta'].forEach(id => document.getElementById(id).addEventListener('input', updateDot));
+  updateDot();
+
+  // ================= CROSS PRODUCT CALCULATOR =================
+  function updateCross() {
+    const A = parseFloat(document.getElementById('cpA').value);
+    const B = parseFloat(document.getElementById('cpB').value);
+    const theta = parseFloat(document.getElementById('cpTheta').value);
+    const cross = A * B * Math.sin(theta * Math.PI / 180);
+    document.getElementById('cpAVal').innerText = A.toFixed(1);
+    document.getElementById('cpBVal').innerText = B.toFixed(1);
+    document.getElementById('cpThetaVal').innerText = theta + '°';
+    document.getElementById('cpResult').innerText = cross.toFixed(3);
+  }
+  ['cpA','cpB','cpTheta'].forEach(id => document.getElementById(id).addEventListener('input', updateCross));
+  updateCross();
+
+  // ================= COORDINATE CONVERTER =================
+  function updateCoord() {
+    const x = parseFloat(document.getElementById('cX').value);
+    const y = parseFloat(document.getElementById('cY').value);
+    const z = parseFloat(document.getElementById('cZ').value);
+    document.getElementById('cXVal').innerText = x.toFixed(1);
+    document.getElementById('cYVal').innerText = y.toFixed(1);
+    document.getElementById('cZVal').innerText = z.toFixed(1);
+    const rho = Math.sqrt(x*x + y*y);
+    let phi = Math.atan2(y, x) * 180 / Math.PI;
+    if (phi < 0) phi += 360;
+    const r = Math.sqrt(x*x + y*y + z*z);
+    const theta = Math.acos(z / r) * 180 / Math.PI;
+    document.getElementById('cCyl').innerText = `(${rho.toFixed(2)}, ${phi.toFixed(2)}°, ${z.toFixed(2)})`;
+    document.getElementById('cSph').innerText = `(${r.toFixed(2)}, ${theta.toFixed(2)}°, ${phi.toFixed(2)}°)`;
+  }
+  ['cX','cY','cZ'].forEach(id => document.getElementById(id).addEventListener('input', updateCoord));
+  updateCoord();
+
+  // ================= VOLUME CALCULATORS =================
+  function updateVol() {
+    const R = parseFloat(document.getElementById('volR').value);
+    const h = parseFloat(document.getElementById('volH').value);
+    const V = Math.PI * R * R * h;
+    document.getElementById('volRVal').innerText = R.toFixed(1) + ' m';
+    document.getElementById('volHVal').innerText = h.toFixed(1) + ' m';
+    document.getElementById('cylVol').innerText = V.toFixed(2) + ' m³';
+  }
+  ['volR','volH'].forEach(id => document.getElementById(id).addEventListener('input', updateVol));
+  updateVol();
+
+  function updateSphVol() {
+    const R = parseFloat(document.getElementById('sphR').value);
+    const V = (4/3) * Math.PI * R * R * R;
+    document.getElementById('sphRVal').innerText = R.toFixed(1) + ' m';
+    document.getElementById('sphVol').innerText = V.toFixed(2) + ' m³';
+  }
+  document.getElementById('sphR').addEventListener('input', updateSphVol);
+  updateSphVol();
+
+  // ================= GRADIENT CALCULATOR =================
+  function updateGrad() {
+    const k1 = parseFloat(document.getElementById('gk1').value);
+    const x = parseFloat(document.getElementById('gx').value);
+    const k2 = parseFloat(document.getElementById('gk2').value);
+    const y = parseFloat(document.getElementById('gy').value);
+    const k3 = parseFloat(document.getElementById('gk3').value);
+    const gx1 = 2 * k1 * x;
+    const gy1 = 2 * k2 * y;
+    const gz1 = k3;
+    document.getElementById('gk1Val').innerText = k1.toFixed(1);
+    document.getElementById('gxVal').innerText = x.toFixed(1);
+    document.getElementById('gk2Val').innerText = k2.toFixed(1);
+    document.getElementById('gyVal').innerText = y.toFixed(1);
+    document.getElementById('gk3Val').innerText = k3.toFixed(1);
+    document.getElementById('gradResult').innerText = `(${gx1.toFixed(1)}, ${gy1.toFixed(1)}, ${gz1.toFixed(1)})`;
+    document.getElementById('gradE').innerText = `(${(-gx1).toFixed(1)}, ${(-gy1).toFixed(1)}, ${(-gz1).toFixed(1)})`;
+  }
+  ['gk1','gx','gk2','gy','gk3'].forEach(id => document.getElementById(id).addEventListener('input', updateGrad));
+  updateGrad();
+
+  // ================= DIVERGENCE CALCULATOR =================
+  function updateDiv() {
+    const a = parseFloat(document.getElementById('dA').value);
+    const b = parseFloat(document.getElementById('dB').value);
+    const c = parseFloat(document.getElementById('dC').value);
+    const div = a + b + c;
+    document.getElementById('dAVal').innerText = a.toFixed(1);
+    document.getElementById('dBVal').innerText = b.toFixed(1);
+    document.getElementById('dCVal').innerText = c.toFixed(1);
+    document.getElementById('divResult').innerText = div.toFixed(1);
+    document.getElementById('divMeaning').innerText = div > 0 ? 'Positive divergence (source)' : (div < 0 ? 'Negative divergence (sink)' : 'Zero divergence (solenoidal)');
+  }
+  ['dA','dB','dC'].forEach(id => document.getElementById(id).addEventListener('input', updateDiv));
+  updateDiv();
+
+  // ================= CURL CALCULATOR =================
+  function updateCurl() {
+    const k = parseFloat(document.getElementById('curlK').value);
+    const curlZ = 2 * k;
+    document.getElementById('curlKVal').innerText = k.toFixed(1);
+    document.getElementById('curlResult').innerText = `(0, 0, ${curlZ.toFixed(1)})`;
+    document.getElementById('curlMeaning').innerText = 'Rotation in z-direction';
+  }
+  document.getElementById('curlK').addEventListener('input', updateCurl);
+  updateCurl();
+
+  // ================= LAB TABLE CALCULATIONS =================
+  document.getElementById('calcVecLab').addEventListener('click', () => {
+    const ax = parseFloat(document.getElementById('labAx').value);
+    const ay = parseFloat(document.getElementById('labAy').value);
+    const az = parseFloat(document.getElementById('labAz').value);
+    document.getElementById('labMag').innerText = Math.sqrt(ax*ax + ay*ay + az*az).toFixed(4);
+
+    const addAx = parseFloat(document.getElementById('labAddAx').value);
+    const addBx = parseFloat(document.getElementById('labAddBx').value);
+    document.getElementById('labAdd').innerText = (addAx + addBx).toFixed(2);
+
+    const dAx = parseFloat(document.getElementById('labDotAx').value);
+    const dAy = parseFloat(document.getElementById('labDotAy').value);
+    const dAz = parseFloat(document.getElementById('labDotAz').value);
+    const dBx = parseFloat(document.getElementById('labDotBx').value);
+    const dBy = parseFloat(document.getElementById('labDotBy').value);
+    const dBz = parseFloat(document.getElementById('labDotBz').value);
+    document.getElementById('labDot').innerText = (dAx*dBx + dAy*dBy + dAz*dBz).toFixed(2);
+
+    const cAx = parseFloat(document.getElementById('labCrAx').value);
+    const cAy = parseFloat(document.getElementById('labCrAy').value);
+    const cBx = parseFloat(document.getElementById('labCrBx').value);
+    const cBy = parseFloat(document.getElementById('labCrBy').value);
+    document.getElementById('labCr').innerText = (cAx*cBy - cAy*cBx).toFixed(2);
+
+    const rx = parseFloat(document.getElementById('labRx').value);
+    const ry = parseFloat(document.getElementById('labRy').value);
+    const rz = parseFloat(document.getElementById('labRz').value);
+    document.getElementById('labRad').innerText = Math.sqrt(rx*rx + ry*ry + rz*rz).toFixed(4);
+
+    const cx = parseFloat(document.getElementById('labCx').value);
+    const cy = parseFloat(document.getElementById('labCy').value);
+    document.getElementById('labCyl').innerText = Math.sqrt(cx*cx + cy*cy).toFixed(4);
+
+    const D = parseFloat(document.getElementById('labD').value);
+    const S = parseFloat(document.getElementById('labS').value);
+    const theta = parseFloat(document.getElementById('labTheta').value);
+    document.getElementById('labFlux').innerText = (D * S * Math.cos(theta * Math.PI / 180)).toFixed(4);
+
+    const B = parseFloat(document.getElementById('labB').value);
+    const I = parseFloat(document.getElementById('labI').value);
+    const L = parseFloat(document.getElementById('labL').value);
+    document.getElementById('labForce').innerText = (B * I * L * Math.sin(Math.PI/2)).toFixed(3);
+
+    document.getElementById('vecLabFeedback').innerHTML = '<span class="green">All calculations updated.</span>';
+  });
+
+  // ================= STUDENT EXERCISES =================
+  const studentExAnswers = {
+    1: { hint: '13', keywords: ['13'] },
+    2: { hint: '(3, 1, 9)', keywords: ['3', '1', '9'] },
+    3: { hint: '16', keywords: ['16'] },
+    4: { hint: '−7', keywords: ['-7', '- 7', '−7'] },
+    5: { hint: '5', keywords: ['5'] },
+    6: { hint: '45°', keywords: ['45'] },
+    7: { hint: '0.03', keywords: ['0.03', '.03'] },
+    8: { hint: '4 N', keywords: ['4'] }
+  };
+
+  function checkStudentEx(num) {
+    const input = document.getElementById('se' + num);
+    const val = input.value.trim().toLowerCase();
+    const ans = studentExAnswers[num];
+    const feedback = document.getElementById('studentExFeedback');
+    if (!ans) return;
+    const matched = ans.keywords.some(k => val.includes(k.toLowerCase()));
+    if (matched) {
+      feedback.innerHTML = `<span class="green">Exercise ${num}: Looks correct! (${ans.hint})</span>`;
+    } else {
+      feedback.innerHTML = `<span class="red">Exercise ${num}: Try again. Hint: ${ans.hint}</span>`;
+    }
+  }
+
+  // ================= QUIZ SUBMISSION =================
+  document.getElementById('submitQuiz').addEventListener('click', () => {
+    const answersKey = {0: 'C', 1: 'B', 2: 'B', 3: 'B', 4: 'C', 5: 'B', 6: 'B', 7: 'B', 8: 'A', 9: 'C'};
+    let score = 0;
+    for (let i = 0; i < 10; i++) {
+      const selected = document.querySelector(`input[name="q${i}"]:checked`);
+      if (selected && selected.value === answersKey[i]) score++;
+    }
+    const feedback = document.getElementById('quizFeedback');
+    feedback.innerHTML = `<span class="${score === 10 ? 'green' : 'red'}">You scored ${score}/10. ${score === 10 ? 'Excellent!' : 'Review the concepts.'}</span>`;
+  });
+</script>
+</body>
+</html>
